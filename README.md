@@ -29,3 +29,7 @@ ln -s ~/src/skills/<skill-name> <agent-skills-folder>/<skill-name>
 ```
 
 See the docs of your agent for its skills folder. To update, run `git pull` in `~/src/skills`.
+
+## License
+
+[MIT](LICENSE).
