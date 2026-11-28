@@ -38,6 +38,7 @@ Rules:
 * `deno run` starts config discovery in the **folder of the script**, not the cwd. Source: `denoland/deno` `cli/args/flags.rs` → `config_path_args()` and `test_config_path_args()`; used in `cli/factory.rs` (`ConfigDiscoveryOption::Discover`). Checked at commit `d196f63` (Deno 2.9.8, 2026-11-28).
 * So `./scripts/x.ts` run from the project root finds `scripts/deno.json`.
 * `deno task` runs from the folder of the config file and discovers config from the cwd. From the root, it needs `deno task -c scripts/deno.json <task>`.
+* Tested with Deno 2.9.8: a script started from the project root and from an unrelated folder both resolve the imports in `scripts/deno.json`. `deno task <task>` from the root fails with `couldn't find deno.json`. With `-c scripts/deno.json`, the task runs in `scripts/`.
 
 ## 3. `scripts/deno.json`
 
@@ -153,7 +154,10 @@ Limits:
 * The header works only when the file is started directly (`./scripts/<name>.ts`). With `deno run scripts/<name>.ts`, Deno ignores the header, so give the permissions on the command line.
 * Config discovery is unchanged: `exec deno run "$0"` passes the script path, so Deno still finds `scripts/deno.json`.
 
-Tested: the shell side with `dash` and `bash` (missing Deno → message and exit 127; Deno present → `deno run <flags> <script> <args>`). Not tested: real Deno, `deno fmt` and `deno lint` on the header (see section 11).
+Tested with Deno 2.9.8, dax 0.50.2 and `@std/cli` 1.0.32:
+* Missing Deno, started directly or with `dash`: the message and exit code 127.
+* Deno present: Deno skips the hashbang, reads the `//` lines as comments and runs the script with all arguments. An argument such as `'a b;rm x'` arrives as one value.
+* `deno fmt` does not change the header. `deno fmt --check`, `deno lint` and `deno check` report no problems.
 
 ## 6. Coding rules
 
@@ -165,7 +169,7 @@ Tested: the shell side with `dash` and `bash` (missing Deno → message and exit
 * Use dax template literals: `` await $`cmd ${value}` ``. dax escapes interpolated values. Never build a command string by hand.
 * Never use `$.raw` or `$.rawArg` with user input.
 * A non-zero exit code throws. This is the wanted default. Use `.noThrow()` only when a failure is expected, and handle the result explicitly.
-* Capture output with `.text()` (trimmed) or `.json()`. Do not parse with `grep`/`sed`/`awk` inside the shell string. Parse in TypeScript.
+* Capture output with `.text()` or `.json()`. `.text()` removes only the final newline. Other whitespace stays, so call `.trim()` when it matters. Do not parse with `grep`/`sed`/`awk` inside the shell string. Parse in TypeScript.
 * Keep one command per `$` call. Put logic (loops, conditions) in TypeScript, not inside the shell string.
 
 ### Structure
@@ -210,8 +214,11 @@ async function main() {
 ### Permissions
 * Put permission flags in the `exec` line of the header.
 * Do not use `--allow-all` (`-A`) in committed scripts.
-* Start with `--allow-run --allow-read --allow-env`. Add `--allow-write` or `--allow-net` only when the script needs it.
-* If possible, limit the list to the commands the script runs: `--allow-run=git,docker`. Note: relative paths (such as `./gradlew`) can make a limited list fail. If so, use plain `--allow-run` and say why in the doc comment (not in the header).
+* Start with `--allow-run --allow-read --allow-env`. Add `--allow-write` or `--allow-net` only when the script needs it. dax needs both of the other two flags:
+  * dax reads the environment for every command it runs, also for built-ins such as `echo`. Without `--allow-env`, the first command fails.
+  * dax looks up external commands on `PATH`. Without `--allow-read`, that lookup fails.
+* If possible, limit the list to the commands the script runs: `--allow-run=git,docker`. Commands found on `PATH` work in a list.
+* Do not put a relative path such as `./gradlew` in the list. Deno resolves it against the cwd of the caller, not the script. It works from the project root and fails from every other folder. For a project-relative executable, use plain `--allow-run` and say why in the doc comment (not in the header).
 * When Deno reports a missing permission, add that exact flag. Do not switch to `-A`.
 
 ### Secrets
@@ -271,13 +278,3 @@ Use this list when you write or review a script. Report each failed item.
 * Do not add `just`, `mise`, `make`, `package.json` or `node_modules`.
 * Do not use Bun or Node APIs. Use Deno APIs and dax only.
 * If the user needs a binary with no Deno on the target machine, suggest `deno compile` with the same permission flags as the `exec` line. Flags must be set at compile time.
-
-## 11. Facts to verify before use
-
-These are not verified in this skill. Check them against the dax and Deno docs or source before you depend on them:
-* Exact dax helper names (`$.logStep`, `$.logWarn`, `$.logError`, `$.confirm`, `$.path`).
-* Whether dax needs `--allow-env` or other flags for its own startup.
-* How `--allow-run` with a list handles relative paths such as `./gradlew`.
-* How `parseArgs` from `@std/cli` treats the `unknown` callback and the `--` separator in the pinned version.
-* That real Deno runs a script with the polyglot header (hashbang skipped, `//` lines read as comments).
-* That `deno fmt` and `deno lint` keep the polyglot header unchanged and do not report it.
