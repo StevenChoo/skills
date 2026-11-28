@@ -1,5 +1,5 @@
 ---
-name: deno-dax-scripts
+name: deno-project-scripts
 description: Write or review project helper scripts as single-file Deno + dax TypeScript scripts in scripts/, instead of bash or Python. Use when asked to add, convert or review a convenience script.
 ---
 

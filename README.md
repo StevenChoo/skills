@@ -8,7 +8,7 @@ Each skill is a folder with at least a `SKILL.md` file. A skill can also contain
 
 | Skill | Use it to |
 |---|---|
-| [`deno-dax-scripts`](deno-dax-scripts/SKILL.md) | Write, convert or review project helper scripts as single-file Deno + dax TypeScript scripts |
+| [`deno-project-scripts`](deno-project-scripts/SKILL.md) | Write, convert or review project helper scripts as single-file Deno + dax TypeScript scripts |
 
 ## Naming
 
