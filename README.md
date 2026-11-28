@@ -9,6 +9,21 @@ Each skill is a folder with at least a `SKILL.md` file. A skill can also contain
 | Skill | Use it to |
 |---|---|
 
+## Naming
+
+A skill name has the form `<group>-<subject>`, for example `kotlin-coroutines`. The group comes first, so the folder listing and the table
+above keep related skills together.
+
+* **Group** is the technology the skill is for: a language, runtime, framework or tool (`kotlin`, `deno`, `git`, `docker`). A skill that works with any
+  technology takes the activity as its group instead (`research`, `writing`, `review`).
+* Use the common short name of the technology, in lowercase and singular: `kotlin`, not `kt` or `kotlin-lang`.
+* Reuse a group that already exists before you add a new one. Check the folder names first.
+* If a skill involves two technologies, group it by the one it is mainly about. `gradle-kotlin-dsl` is about Gradle builds written in Kotlin, so its group
+  is `gradle`.
+* **Subject** says what the skill does within the group, in one to three words.
+* The name follows the [Agent Skills naming rules](https://agentskills.io/specification#name-field): at most 64 characters, lowercase letters, numbers and
+  single hyphens, and the same as the folder name.
+
 ## Install
 
 ### With the `skills` CLI
