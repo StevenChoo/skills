@@ -1,6 +1,11 @@
 ---
 name: deno-project-scripts
-description: Write or review project helper scripts as single-file Deno + dax TypeScript scripts in scripts/, instead of bash or Python. Use when asked to add, convert or review a convenience script.
+description: >-
+  Write, convert or review project helper scripts (build, deploy, release, database reset, local setup) as single-file Deno TypeScript scripts in scripts/,
+  with dax for shell commands, instead of bash or Python. Use this skill when the user asks to add a convenience or automation script to a project, to convert
+  a bash or Python helper script, or to review a script in scripts/, even if they do not mention Deno or dax. Do not use it for application code that runs on
+  Deno.
+compatibility: Requires Deno 2 and a POSIX sh for the script header. Tested with Deno 2.9.8, dax 0.50.2 and @std/cli 1.0.32.
 ---
 
 # Deno + dax project scripts
@@ -29,7 +34,7 @@ If a script is only 1–3 commands with no logic, a short bash script is accepta
 ```
 
 Rules:
-* Put `deno.json` in `scripts/`. **Never** put a `deno.json` in the project root. Two config files can merge into one workspace.
+* Put `deno.json` in `scripts/`. **Never** put a `deno.json` in the project root for the scripts. The scripts must not depend on a root config: if a root `deno.json` declares `workspace`, `scripts/` becomes one of its members and shares its settings.
 * Name scripts `<verb>-<noun>.ts`: `deploy-service.ts`, `reset-db.ts`, `build-image.ts`.
 * Make each script executable: `chmod +x scripts/<name>.ts`. Commit the executable bit (`git update-index --chmod=+x`).
 * The folder listing is the command menu. Do not add `tasks` unless the user asks for task dependencies.
@@ -175,7 +180,7 @@ Tested with Deno 2.9.8, dax 0.50.2 and `@std/cli` 1.0.32:
 ### Structure
 * Order: polyglot header → doc comment with usage → imports → constants → argument parsing and validation → `main()` → step functions.
 * Validate all arguments before the first command with side effects.
-* Ask `$.confirm(...)` before destructive or prod actions. Add a `--yes` flag for CI.
+* Ask `$.confirm(...)` before destructive or prod actions. Add a `--yes` flag for CI, and check it before you call `$.confirm`: without a terminal, `$.confirm` throws `Cannot prompt when not a tty`.
 * Prefer a `--dry-run` flag for scripts that change remote state.
 * Use `$.logStep`, `$.logWarn`, `$.logError` for output. One step message per stage.
 * If 2 or more scripts share code, move it to `scripts/_lib.ts`. Do not copy code between scripts.
@@ -277,4 +282,4 @@ Use this list when you write or review a script. Report each failed item.
 
 * Do not add `just`, `mise`, `make`, `package.json` or `node_modules`.
 * Do not use Bun or Node APIs. Use Deno APIs and dax only.
-* If the user needs a binary with no Deno on the target machine, suggest `deno compile` with the same permission flags as the `exec` line. Flags must be set at compile time.
+* If the user needs a binary with no Deno on the target machine, suggest `deno compile` with the same permission flags as the `exec` line. Flags must be set at compile time: a binary compiled without them fails on the first command.
