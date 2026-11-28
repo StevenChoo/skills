@@ -1,3 +1,6 @@
 .ai
 AGENTS.md
 CLAUDE.md
+
+# Skill evals stay local: they are for testing a skill, not for the people who install it.
+/*/evals/
