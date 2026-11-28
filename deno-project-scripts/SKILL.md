@@ -239,25 +239,7 @@ async function main() {
 5. **List** the behaviour changes for the user, if there are any.
 6. **Delete** the old `.sh` file only if the user agrees.
 
-## 8. CI (GitLab)
-
-If the project has `.gitlab-ci.yml`, suggest one lint job for the scripts:
-
-```yaml
-scripts-check:
-  image: denoland/deno:<pinned-version>
-  rules:
-    - changes: [scripts/**/*]
-  script:
-    - cd scripts
-    - deno fmt --check
-    - deno lint
-    - deno check *.ts
-```
-
-Look up the current `denoland/deno` image tag before you write it. Do not guess.
-
-## 9. Review checklist
+## 8. Review checklist
 
 Use this list when you write or review a script. Report each failed item.
 
@@ -278,7 +260,7 @@ Use this list when you write or review a script. Report each failed item.
 - [ ] No secrets in code or output.
 - [ ] `deno fmt --check`, `deno lint` and `deno check` pass.
 
-## 10. Out of scope
+## 9. Out of scope
 
 * Do not add `just`, `mise`, `make`, `package.json` or `node_modules`.
 * Do not use Bun or Node APIs. Use Deno APIs and dax only.
